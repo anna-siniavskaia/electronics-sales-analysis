@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .pipeline import run_pipeline
@@ -30,7 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    summary = run_pipeline(args.input, args.output_root)
+    try:
+        summary = run_pipeline(args.input, args.output_root)
+    except (OSError, ValueError) as error:
+        print(f"electronics-sales: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
