@@ -24,7 +24,7 @@ def run_pipeline(source_path: Path, output_root: Path) -> dict[str, object]:
             f"Source CSV not found: {source_path}. Download it from the documented source."
         )
 
-    source = pd.read_csv(source_path, dtype={"Customer ID": "string"})
+    source = pd.read_csv(source_path, dtype={"Customer ID": "string"}, keep_default_na=False)
     orders = clean_orders(source)
     customers = customer_summary(orders)
     metrics = build_metrics(orders)

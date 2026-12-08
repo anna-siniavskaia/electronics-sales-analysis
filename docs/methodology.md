@@ -4,7 +4,7 @@
 
 - Keep completed orders only.
 - Keep duplicate-looking rows: the source lacks an order identifier, so their status cannot be resolved reliably.
-- Treat missing add-on totals as zero.
+- Treat empty or whitespace-only add-on totals as zero. Reject nonnumeric values such as the literal `NA` in the add-on column.
 - Exclude rows with invalid dates, non-positive prices or quantities, fractional quantities, or negative add-on totals.
 - Check for every required source column before processing.
 

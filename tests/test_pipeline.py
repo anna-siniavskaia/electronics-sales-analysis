@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import tempfile
 import unittest
@@ -25,6 +26,22 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((root / "reports/tables/cohort_revenue.csv").is_file())
             saved = json.loads((root / "reports/summary.json").read_text())
             self.assertEqual(saved, summary)
+
+    def test_blank_addon_is_zero_but_na_text_is_invalid(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.csv"
+            rows = sample_orders().iloc[:2].copy()
+            rows["Customer ID"] = ["NA", "001"]
+            rows["Add-on Total"] = ["", "NA"]
+            rows.to_csv(source, index=False)
+
+            summary = run_pipeline(source, root)
+
+            self.assertEqual(summary["retained_rows"], 1)
+            self.assertEqual(summary["addon_revenue"], 0.0)
+            with (root / "data/processed/orders_clean.csv").open() as cleaned:
+                self.assertEqual([row["customer_id"] for row in csv.DictReader(cleaned)], ["NA"])
 
     def test_missing_source_is_reported_clearly(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
