@@ -61,10 +61,13 @@ def clean_orders(source: pd.DataFrame) -> pd.DataFrame:
     frame.loc[add_on_missing, "addons_total"] = 0.0
 
     finite = np.isfinite(frame[list(NUMERIC_COLUMNS)]).all(axis=1)
+    with np.errstate(over="ignore"):
+        revenue = frame["product_total"] + frame["addons_total"]
     valid = (
         frame["customer_id"].notna()
         & frame["purchase_date"].notna()
         & finite
+        & np.isfinite(revenue)
         & frame["product_total"].gt(0)
         & frame["unit_price"].gt(0)
         & frame["quantity"].gt(0)
@@ -84,7 +87,7 @@ def clean_orders(source: pd.DataFrame) -> pd.DataFrame:
         ["shipping_method", "product_type"]
     ].fillna("Unknown")
     result["quantity"] = result["quantity"].astype("int64")
-    result["revenue"] = result["product_total"] + result["addons_total"]
+    result["revenue"] = revenue.loc[valid & completed]
     result["month"] = result["purchase_date"].dt.to_period("M")
     result = result.reset_index(drop=True)
     report["retained_rows"] = len(result)

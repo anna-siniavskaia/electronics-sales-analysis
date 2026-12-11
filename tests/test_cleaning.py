@@ -27,6 +27,16 @@ class CleaningTests(unittest.TestCase):
             },
         )
 
+    def test_overflowing_order_revenue_is_rejected(self) -> None:
+        source = sample_orders().iloc[:1].copy()
+        source["Total Price"] = 1e308
+        source["Add-on Total"] = 1e308
+
+        result = clean_orders(source)
+
+        self.assertTrue(result.empty)
+        self.assertEqual(result.attrs["cleaning_report"]["invalid_completed_rows"], 1)
+
     def test_missing_required_column_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "Missing required columns: Customer ID"):
             clean_orders(sample_orders().drop(columns="Customer ID"))
